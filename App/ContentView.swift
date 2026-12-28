@@ -4,7 +4,22 @@
 //   · spring 弹性动画（不生硬）
 //   · 宽屏自动切双列（iPad 横屏 / 大屏）
 //   · 适配 120Hz ProMotion（配合 Info.plist 的 CADisableMinimumFrameDurationOnPhone）
+
 import SwiftUI
+import Network
+
+enum LocalNetwork {
+    /// 触发 iOS「本地网络」权限弹窗。广播扩展自己弹不了，必须由主 App 先触发。
+    static func warmup() {
+        let browser = NWBrowser(for: .bonjour(type: "_ndi._tcp", domain: nil), using: .udp)
+        browser.stateUpdateHandler = { state in
+            if case .failed = state { browser.cancel() }
+        }
+        browser.start(queue: DispatchQueue(label: "localnetwork.warmup", qos: .utility))
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2) { browser.cancel() }
+    }
+}
+
 
 // MARK: - 主题
 
@@ -174,7 +189,7 @@ struct ContentView: View {
         .onChange(of: config) { newValue in
             ConfigStore.save(newValue)
         }
-        .onAppear { startPolling() }
+        .onAppear { startPolling(); LocalNetwork.warmup() }
         .onDisappear { stopPolling() }
     }
 

@@ -71,13 +71,13 @@ public struct SenderConfig: Codable, Equatable {
         ndiName: "iOS Screen",
         udpHost: "192.168.1.100",
         udpPort: 47777,
-        bitrateKbps: 8000,
-        cropMode: .pixels,
+        bitrateKbps: 16000,
+        cropMode: .ratio,
         cropRect: CGRect(x: 0, y: 0, width: 1, height: 1),
         customWidth: 960,
         customHeight: 540,
         outputPreset: .followCrop,
-        maxFPS: 60,
+        maxFPS: 120,
         sendAudio: false
     )
 

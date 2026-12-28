@@ -12,7 +12,7 @@ jobs:
   build:
     # XcodeGen 生成的是 Xcode 16 格式（objectVersion 77），
     # macos-14 只带 Xcode 15.4，读不了 → 必须用 macos-15
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 30
 
     steps:
