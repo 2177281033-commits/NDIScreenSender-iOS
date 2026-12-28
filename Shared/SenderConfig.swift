@@ -45,6 +45,29 @@ public enum OutputPreset: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// ★ 编译期参数 ★
+/// 小白签（无 App Group / 无 multicast）时，Broadcast Extension 读不到 App 界面里
+/// 填的值，只会用下面这套 Fallback。想改 IP / 分辨率 / 帧率 / 码率，就改这里，
+/// 然后用 Codemagic 重新编译即可，无需改动其它代码。
+public enum BuildConfig {
+
+    /// 电脑地址：直连网线走 169.254 链路本地地址；换线/重连后 IP 会变，变了就重编译一次
+    public static let udpHost = "169.254.234.199"
+
+    /// 电脑监听端口，与电脑端 ndi_bridge.py 的 --port 保持一致
+    public static let udpPort = 47777
+
+    /// 输出分辨率（横屏选 16:9 预设；followCrop = 原生全屏，最吃性能、帧率上不去）
+    /// 可选：.followCrop / .p540 / .p720 / .p810 / .p1080
+    public static let outputPreset: OutputPreset = .p720
+
+    /// 帧率上限：30 / 60 / 90 / 120
+    public static let maxFPS = 120
+
+    /// 码率 kbps（720p120 建议 12000~16000；540p120 用 8000~12000）
+    public static let bitrateKbps = 16000
+}
+
 /// 发送端配置
 public struct SenderConfig: Codable, Equatable {
 
@@ -69,15 +92,15 @@ public struct SenderConfig: Codable, Equatable {
     public static let `default` = SenderConfig(
         transport: .udp,
         ndiName: "iOS Screen",
-        udpHost: "192.168.1.100",
-        udpPort: 47777,
-        bitrateKbps: 16000,
+        udpHost: BuildConfig.udpHost,
+        udpPort: BuildConfig.udpPort,
+        bitrateKbps: BuildConfig.bitrateKbps,
         cropMode: .ratio,
         cropRect: CGRect(x: 0, y: 0, width: 1, height: 1),
         customWidth: 960,
         customHeight: 540,
-        outputPreset: .followCrop,
-        maxFPS: 120,
+        outputPreset: BuildConfig.outputPreset,
+        maxFPS: BuildConfig.maxFPS,
         sendAudio: false
     )
 
